@@ -24,6 +24,17 @@ body {
   background-attachment: fixed;
 }
 
+/* Textura de video: líneas de barrido muy suaves sobre toda la pantalla.
+   Es una capa fija que no recibe clicks ni se recalcula al scrollear. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.04) 2px 3px);
+}
+
 /* ---------- Tipografía ---------- */
 h1,
 h2 {
@@ -71,7 +82,7 @@ a {
 }
 
 .container {
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-4) var(--space-7);
 }
@@ -148,6 +159,9 @@ a {
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  /* Las 5 franjas de las cintas como filo inferior */
+  border-bottom: 3px solid;
+  border-image: var(--stripes) 1;
 }
 
 .navbar {
@@ -159,7 +173,7 @@ a {
 }
 
 .navbar-inner {
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
   padding: var(--space-3) var(--space-4);
   display: flex;
@@ -178,6 +192,24 @@ a {
   text-transform: uppercase;
   text-decoration: none;
   color: var(--text-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Mini lomo de cinta como logo */
+.brand::before {
+  content: '';
+  width: 10px;
+  height: 1.4rem;
+  border-radius: 2px;
+  background: linear-gradient(
+    var(--tape-red) 0 20%,
+    var(--tape-orange) 20% 40%,
+    var(--tape-yellow) 40% 60%,
+    var(--tape-green) 60% 80%,
+    var(--tape-blue) 80%
+  );
 }
 
 .nav-links {
@@ -449,15 +481,48 @@ input:focus {
 }
 
 .hero-card {
+  position: relative;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   gap: var(--space-5);
   align-items: end;
-  padding: var(--space-6) var(--space-5) 0;
+  padding: var(--space-7) var(--space-6) 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  /* Luz de lámpara sobre las cintas */
+  background:
+    radial-gradient(60% 80% at 78% 30%, rgb(255 196 120 / 0.14), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow-2);
   overflow: hidden;
+}
+
+/* Franjas de cinta en el borde superior de la tarjeta */
+.hero-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--stripes);
+}
+
+/* Punto rojo de "grabando" que titila */
+.rec-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.15rem;
+  border-radius: 50%;
+  background: var(--rec);
+  box-shadow: 0 0 8px var(--rec);
+  vertical-align: 0.02em;
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
 }
 
 .hero-copy {
@@ -469,7 +534,14 @@ input:focus {
 }
 
 .hero-copy h1 {
-  font-size: clamp(3rem, 11vw, 5.4rem);
+  font-size: clamp(3.2rem, 11vw, 6.6rem);
+  letter-spacing: -0.01em;
+}
+
+.hero-copy .btn-primary {
+  min-height: 52px;
+  padding-inline: 1.8rem;
+  font-size: 0.85rem;
 }
 
 .hero-copy p:not(.eyebrow) {
@@ -488,8 +560,83 @@ input:focus {
 }
 
 .hero-tapes .vhs-spine {
-  --tape-w: 44px;
-  --tape-h: 190px;
+  --tape-w: 50px;
+  --tape-h: 230px;
+}
+
+/* =========== Inicio: los tres modos =========== */
+.mode-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mode-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast);
+}
+
+/* Cada modo con el color de una cinta en el borde superior */
+.mode-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--mode-color);
+}
+
+.mode-strip li:nth-child(1) .mode-tile {
+  --mode-color: var(--tape-red);
+}
+
+.mode-strip li:nth-child(2) .mode-tile {
+  --mode-color: var(--tape-yellow);
+}
+
+.mode-strip li:nth-child(3) .mode-tile {
+  --mode-color: var(--tape-blue);
+}
+
+.mode-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--muted);
+}
+
+.mode-tile strong {
+  font-family: var(--font-title);
+  font-stretch: var(--stretch-title);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.mode-tile .muted {
+  font-size: 0.9rem;
+}
+
+.mode-num {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
 }
 
 .scroll-cue {
@@ -684,13 +831,22 @@ input:focus {
   color: var(--primary-ink);
 }
 
+/* Selector de días: una sola fila que se desliza (como el contador de una casetera) */
 .day-picker {
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  display: flex;
+  gap: var(--space-2);
   margin-bottom: var(--space-5);
+  padding-bottom: var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
 }
 
 .day-picker li {
-  padding: 0;
+  flex: 0 0 auto;
+  min-width: 74px;
+  padding: 0 0.6rem;
+  scroll-snap-align: start;
 }
 
 .day-picker button {
@@ -722,35 +878,75 @@ input:focus {
 
 /* Reproductor: un video casetero (VCR). Siempre oscuro, como un aparato real. */
 .vcr {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3);
   border-radius: var(--radius);
-  background: linear-gradient(#2a2826, #1b1a18);
+  background: linear-gradient(#2e2c29, #1a1917);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    var(--shadow-1);
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 -2px 0 rgb(0 0 0 / 0.4),
+    var(--shadow-2);
+}
+
+/* Las franjas de color del frente del aparato */
+.vcr::after {
+  content: '';
+  position: absolute;
+  right: var(--space-4);
+  bottom: 10px;
+  width: 64px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--stripes);
+  opacity: 0.85;
 }
 
 .vcr__screen {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 120px;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-4);
+  min-height: 150px;
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-sm);
-  background: #0d0f0c;
-  box-shadow: inset 0 0 18px rgb(0 0 0 / 0.9);
+  background: radial-gradient(120% 140% at 50% 50%, #151a12, #070806);
+  box-shadow:
+    inset 0 0 24px rgb(0 0 0 / 0.95),
+    0 0 0 1px rgb(255 255 255 / 0.05);
   font-family: var(--font-mono);
-  color: #e9c46a; /* ámbar de display */
+  color: var(--led);
+  text-shadow: var(--led-glow);
+  overflow: hidden;
 }
 
-.vcr__status,
-.vcr__counter {
+/* Líneas de barrido del display */
+.vcr__screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.28) 2px 3px);
+}
+
+.vcr__status {
   font-size: 0.85rem;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
+}
+
+.vcr.is-playing .vcr__status {
+  color: #ff7a6b;
+  text-shadow: 0 0 8px rgb(255 90 70 / 0.6);
+}
+
+.vcr__counter {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
 }
 
 .vcr__eq {
@@ -758,11 +954,12 @@ input:focus {
   align-items: flex-end;
   justify-content: center;
   gap: 5px;
-  height: 56px;
+  height: 72px;
 }
 
 .vcr__eq span {
-  width: 7px;
+  box-shadow: var(--led-glow);
+  width: 8px;
   height: 100%;
   border-radius: 2px;
   background: currentColor;
@@ -799,8 +996,48 @@ input:focus {
 .vcr__slot span {
   display: block;
   height: 100%;
-  background: #e9c46a;
+  background: var(--led);
+  box-shadow: var(--led-glow);
   transition: width 0.2s linear;
+}
+
+/* Barra de lo que vale la canción: arranca llena y se vacía con el tiempo */
+.points-bar {
+  display: block;
+  width: min(220px, 50vw);
+  height: 6px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.points-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--stripes);
+  background-size: 220px 100%;
+  transition: width 0.25s linear;
+}
+
+/* "¡La sé!": el botón protagonista, rojo de grabación con un pulso */
+.btn-buzz {
+  min-height: 56px;
+  background: var(--rec);
+  color: #fff;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  animation: buzz-pulse 1.4s ease-out infinite;
+}
+
+@keyframes buzz-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(217 58 43 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(217 58 43 / 0);
+  }
 }
 
 /* Puntos que vale la canción en este momento */
@@ -963,14 +1200,121 @@ input:focus {
   gap: var(--space-4);
 }
 
+/* Cada modo es como una cinta: franja de color a la izquierda y número grande de fondo */
 .mode-card {
   gap: var(--space-2);
+  padding-left: calc(var(--space-5) + 10px);
   color: inherit;
   text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast),
+    box-shadow var(--dur) ease-out;
+}
+
+.mode-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10px;
+  background: var(--mode-color);
+}
+
+.mode-card--featured {
+  --mode-color: var(--tape-red);
+  padding-block: var(--space-6);
+}
+
+.mode-card--content {
+  --mode-color: var(--tape-yellow);
+}
+
+.mode-card--relaxed {
+  --mode-color: var(--tape-blue);
+}
+
+.mode-card .mode-num {
+  position: absolute;
+  top: 50%;
+  right: var(--space-5);
+  translate: 0 -50%;
+  font-family: var(--font-title);
+  font-stretch: var(--stretch-title);
+  font-size: clamp(4rem, 14vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--border);
+  pointer-events: none;
+}
+
+.mode-card--featured h2 {
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+}
+
+.mode-card .muted {
+  max-width: 34rem;
 }
 
 a.mode-card:hover {
+  transform: translateY(-3px);
   border-color: var(--muted);
+  box-shadow: var(--shadow-2);
+}
+
+.mode-badge {
+  margin-left: var(--space-2);
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--rec);
+  color: #fff;
+  letter-spacing: 0.12em;
+}
+
+.mode-cta {
+  margin-top: var(--space-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+/* Botones de "Por contenido": etiqueta crema con el color de su cinta */
+.tape-chip {
+  position: relative;
+  padding-left: 1.6rem;
+  background: var(--label-cream);
+  color: var(--label-ink);
+}
+
+.tape-chip::before {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  translate: 0 -50%;
+  background: var(--chip-color);
+}
+
+.tape-chip--peliculas {
+  --chip-color: var(--tape-red);
+}
+
+.tape-chip--series {
+  --chip-color: var(--tape-blue);
+}
+
+.tape-chip--anime {
+  --chip-color: var(--tape-orange);
+}
+
+.tape-chip--videojuegos {
+  --chip-color: var(--tape-green);
 }
 
 .choice-grid {
@@ -1015,9 +1359,34 @@ a.mode-card:hover {
   background: var(--surface);
 }
 
-/* El podio lleva una franja de color, como el lomo de una cinta */
+/* El podio lleva una franja de color, como el lomo de una cinta, y es más grande */
 .ranking li:nth-child(-n + 3) {
-  border-left: 6px solid var(--podium);
+  border-left: 8px solid var(--podium);
+  padding-block: 1rem;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--podium) 14%, transparent), transparent 55%),
+    var(--surface);
+}
+
+.ranking li:nth-child(-n + 3) .ranking-pos {
+  font-family: var(--font-title);
+  font-stretch: var(--stretch-title);
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--podium);
+}
+
+.ranking li:nth-child(-n + 3) .ranking-name {
+  font-size: 1.1rem;
+}
+
+.ranking li:nth-child(-n + 3) strong {
+  font-size: 1.35rem;
+}
+
+.ranking li:nth-child(1) {
+  box-shadow: var(--shadow-2);
 }
 
 .ranking li:nth-child(1) {
@@ -1050,6 +1419,8 @@ a.mode-card:hover {
 
 .ranking strong {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
 }
 
 /* =========== Perfil =========== */
@@ -1061,6 +1432,10 @@ a.mode-card:hover {
 
 .profile .home-section {
   padding-top: 0;
+}
+
+.stats .tile strong {
+  margin-top: var(--space-3);
 }
 
 /* =========== Panel admin =========== */
@@ -1097,7 +1472,7 @@ a.mode-card:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  max-width: 760px;
+  max-width: 880px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-4) var(--space-6);
   border-top: 1px solid var(--border);
@@ -1121,9 +1496,23 @@ a.mode-card:hover {
     padding-bottom: 0;
   }
 
+  .hero-card {
+    padding-inline: var(--space-4);
+  }
+
   .hero-tapes .vhs-spine {
     --tape-w: 36px;
-    --tape-h: 150px;
+    --tape-h: 160px;
+  }
+
+  .mode-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .mode-card .mode-num {
+    top: var(--space-4);
+    translate: none;
+    font-size: 3.2rem;
   }
 
   .answer-form .row .btn {

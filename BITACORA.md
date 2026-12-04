@@ -484,3 +484,41 @@ En la URL pública no se escribieron datos de prueba: guardar y borrar se probó
 
 **Revisión para la entrega (13/11):** el sitio público sirve V3.2 y los tres modos cargan. En la base real todavía no había jugadas con el formato nuevo, así que se pidió hacer una prueba a mano de guardar antes de entregar.
 
+
+## V4 — Diseño final (4/12)
+
+**Por qué:** para el final había que mostrar una mejora notoria desde la entrega del 13/11. Se eligió mejorar la parte visual sin tocar la lógica, porque la entrega estaba muy cerca y la app ya funcionaba. Se mantuvo el concepto "Mi videoteca" (cintas VHS, estante, casetera) y se le subió el nivel.
+
+**Restricciones:** no se cambiaron las reglas de Firestore, el modelo de datos, los servicios ni la lógica del juego. Solo CSS y markup de presentación. Rama `diseno-final`.
+
+**Qué cambió:**
+- **Firma visual:** las 5 franjas de las cintas juntas pasaron a ser un token (`--stripes` en `tokens.css`). Se usan en el filo de la barra de anuncio, el logo (un mini lomo de cinta), el borde superior del inicio y la barra de puntos.
+- **Textura de video:** líneas de barrido muy suaves sobre toda la pantalla (`body::before`, capa fija sin clicks).
+- **Inicio:**
+  - Hero más grande, con luz de lámpara sobre las cintas y un punto "REC" que titila.
+  - Las cintas decorativas ahora dicen Películas, Series, Anime y Videojuegos. Antes decían "3/6/10 segundos", de la mecánica vieja.
+  - Nueva sección "Tres formas de jugar" con los tres modos.
+- **Elegir juego:** cada modo es una "cinta" con su franja de color, un número grande de fondo (01, 02, 03) y la etiqueta "Hoy" en Popurrí. Los tipos de contenido son etiquetas crema con el color de su cinta.
+- **Popurrí:** los 15 días pasaron de una grilla de dos filas a una sola fila que se desliza.
+- **Partida:**
+  - Casetera más grande: display ámbar con brillo, líneas de barrido y contador grande.
+  - "PLAY" en rojo mientras suena.
+  - Barra que muestra cuánto vale todavía la canción.
+  - "¡La sé!" en rojo de grabación, con un pulso que invita a tocarlo.
+- **Perfil:** tres fichas de resumen (cintas grabadas, puntos y días abiertos), calculadas con los mismos datos que ya se leían, sin lecturas nuevas.
+- **Ranking:** el podio (1.º a 3.º) es más grande, con el número de posición en el color de su cinta y un degradado suave.
+- El contenido pasó de 760 a 880 px de ancho en escritorio.
+
+**Alternativas descartadas:** cambiar a otra estética, como la prueba "Vice" o la de design.md. Se descartó por falta de tiempo y porque el concepto VHS ya estaba explicado y defendido.
+
+**Dificultad:** en la vista previa, la tarjeta del inicio a veces salía apagada en las capturas. Se comprobó con `getAnimations()` que la animación de scroll estaba en 0 % y la opacidad en 1: era un efecto de la captura, no del sitio.
+
+**Cómo se verificó:**
+- `npm run build` sin errores. El aviso de archivo de más de 500 kB ya existía antes.
+- `npm run lint` sin avisos.
+- `npm test`: 15/15.
+- Se revisaron Inicio, Jugar, una partida sonando, Perfil y Ranking en escritorio (1440 px), en celular (375 px, sin scroll horizontal) y en tema claro y oscuro.
+
+**Sin probar:** guardar una jugada con el diseño nuevo, porque la herramienta de la IA no escribe en la base real. La lógica de guardado no cambió.
+
+**Capturas:** `docs/capturas/final-antes-*` y `docs/capturas/final-despues-*`.

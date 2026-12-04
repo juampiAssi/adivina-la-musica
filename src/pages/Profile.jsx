@@ -134,6 +134,22 @@ export default function Profile() {
         <span className="score-pill">{totalPoints} pts</span>
       </div>
 
+      {/* Resumen en fichas: mismos datos que ya se calculan abajo, sin lecturas nuevas */}
+      <ul className="tiles stats">
+        <li className="tile">
+          <strong>{shelf.length}</strong>
+          <span>{shelf.length === 1 ? 'cinta grabada' : 'cintas grabadas'}</span>
+        </li>
+        <li className="tile">
+          <strong>{totalPoints}</strong>
+          <span>puntos</span>
+        </li>
+        <li className="tile">
+          <strong>{openDays.length}</strong>
+          <span>{openDays.length === 1 ? 'día abierto' : 'días abiertos'}</span>
+        </li>
+      </ul>
+
       {notice && (
         <p className={`alert alert-${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}>
           {notice.text}

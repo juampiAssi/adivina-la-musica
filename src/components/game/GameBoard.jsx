@@ -103,6 +103,10 @@ export default function GameBoard({
           <div>
             <p className="eyebrow">Vale ahora</p>
             <strong className="song-points">{points} pts</strong>
+            {/* Barra de lo que todavía vale la canción (solo visual) */}
+            <span className="points-bar" aria-hidden="true">
+              <span style={{ width: `${(points / pointsAt(0, late)) * 100}%` }} />
+            </span>
           </div>
           <p className="muted">
             Intento {Math.min(attempts + 1, MAX_ATTEMPTS)} de {MAX_ATTEMPTS}
@@ -179,7 +183,7 @@ export default function GameBoard({
               {player.ready ? '▶ Reproducir' : 'Cargando canción…'}
             </button>
           ) : (
-            <button type="button" className="btn btn-primary" onClick={handleBuzz} autoFocus>
+            <button type="button" className="btn btn-primary btn-buzz" onClick={handleBuzz} autoFocus>
               ¡La sé!
             </button>
           )}

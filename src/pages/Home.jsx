@@ -2,15 +2,22 @@ import { Link } from 'react-router-dom'
 import VhsTape from '../components/vhs/VhsTape.jsx'
 import { POINT_EXAMPLES, pointsAt } from '../utils/scoring.js'
 
-// Cintas decorativas del inicio: textos genéricos (no son títulos reales, no adelantan nada).
+// Cintas decorativas del inicio: los tipos de contenido (no son títulos reales, no adelantan nada).
 const HERO_TAPES = [
-  { title: '3 segundos', scheme: 0 },
+  { title: 'Películas', scheme: 0 },
   { title: 'Banda sonora', scheme: 1 },
-  { title: '6 segundos', scheme: 2 },
+  { title: 'Series', scheme: 2 },
   { blank: true },
-  { title: '10 segundos', scheme: 3 },
-  { title: '¿De qué es?', scheme: 4 },
+  { title: 'Anime', scheme: 3 },
+  { title: 'Videojuegos', scheme: 4 },
   { blank: true },
+]
+
+// Los tres modos, presentados desde el inicio.
+const MODES = [
+  { to: '/jugar/popurri', num: '01', name: 'Popurrí', text: 'El juego del día: las mismas 10 canciones para todos. Suma al ranking.' },
+  { to: '/jugar', num: '02', name: 'Por contenido', text: 'Películas, series, anime o videojuegos: 10 canciones al azar.' },
+  { to: '/jugar/tranqui', num: '03', name: 'Tranqui', text: 'Sin escribir: elegís entre 4 opciones mientras suena.' },
 ]
 
 // Pantalla de inicio. Los efectos de scroll están en index.css (.hero-card y .on-scroll).
@@ -20,7 +27,9 @@ export default function Home() {
       <section className="hero">
         <div className="hero-card">
           <div className="hero-copy">
-            <p className="eyebrow">Videoclub de bandas sonoras</p>
+            <p className="eyebrow">
+              <span className="rec-dot" aria-hidden="true" /> REC · Videoclub de bandas sonoras
+            </p>
             <h1>
               Adiviná
               <br />
@@ -63,6 +72,24 @@ export default function Home() {
           Cada día hay 10 canciones nuevas. Si te perdiste algún día, lo podés jugar después por la mitad de
           puntos.
         </p>
+      </section>
+
+      <section className="home-section">
+        <div className="on-scroll">
+          <p className="eyebrow">Tres formas de jugar</p>
+          <h2>Elegí tu cinta</h2>
+        </div>
+        <ul className="mode-strip on-scroll">
+          {MODES.map((m) => (
+            <li key={m.num}>
+              <Link to={m.to} className="mode-tile">
+                <span className="mode-num">{m.num}</span>
+                <strong>{m.name}</strong>
+                <span className="muted">{m.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="home-section">

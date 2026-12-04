@@ -46,6 +46,20 @@
   --label-cream: #efe6cf;
   --label-ink: #1c1a17;
 
+  /* Las 5 franjas de las cintas juntas: firma visual de la marca (barra, logo, tarjetas) */
+  --stripes: linear-gradient(
+    90deg,
+    var(--tape-red) 0 20%,
+    var(--tape-orange) 20% 40%,
+    var(--tape-yellow) 40% 60%,
+    var(--tape-green) 60% 80%,
+    var(--tape-blue) 80%
+  );
+  /* Display ámbar de la casetera (igual en los dos temas: es un aparato) */
+  --led: #f0c25e;
+  --led-glow: 0 0 6px rgb(240 194 94 / 0.55), 0 0 18px rgb(240 194 94 / 0.25);
+  --rec: #d93a2b; /* botón "¡La sé!": texto blanco encima ≈ 4.6:1 */
+
   /* Madera del mueble */
   --wood-light: #8a5a33;
   --wood: #6b4324;
